@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TH SYSTEM | OWNER V6.0</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --main: #00ff00; --bg: #020202; --card: rgba(10, 10, 10, 0.98); --border: #00ff0044; --glow: 0 0 20px rgba(0, 255, 0, 0.3); }
+        * { box-sizing: border-box; transition: 0.3s; font-family: 'Rajdhani', sans-serif; }
+        body { background: var(--bg); color: #fff; margin: 0; display: flex; height: 100vh; }
+
+        /* MENU LATERAL */
+        nav { width: 300px; background: #050505; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 30px; box-shadow: 10px 0 30px rgba(0,0,0,0.8); }
+        .logo-box { text-align: center; margin-bottom: 50px; }
+        .logo-box h1 { font-family: 'Orbitron', sans-serif; color: var(--main); font-size: 26px; text-shadow: var(--glow); margin: 0; }
+        
+        .nav-link { background: transparent; border: 1px solid transparent; color: #555; padding: 15px; cursor: pointer; border-radius: 12px; margin-bottom: 10px; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 15px; }
+        .nav-link:hover, .nav-link.active { border-color: var(--border); background: rgba(0,255,0,0.08); color: var(--main); box-shadow: var(--glow); }
+
+        /* CONTEÚDO PRINCIPAL */
+        main { flex: 1; padding: 40px; overflow-y: auto; background: radial-gradient(circle at top right, #00ff0015 0%, transparent 40%); }
+        .tab { display: none; animation: slideUp 0.4s ease; }
+        .tab.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card); border: 1px solid var(--border); padding: 30px; border-radius: 20px; margin-bottom: 25px; backdrop-filter: blur(10px); }
+        .card h3 { margin-top: 0; color: var(--main); text-transform: uppercase; font-size: 14px; letter-spacing: 2px; }
+
+        /* FORMULÁRIOS */
+        .input-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        input, select { background: #000; border: 1px solid #222; color: #fff; padding: 14px; border-radius: 10px; font-size: 16px; width: 100%; }
+        input:focus { border-color: var(--main); outline: none; box-shadow: var(--glow); }
+        
+        .btn-prime { background: var(--main); color: #000; padding: 16px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; text-transform: uppercase; width: 100%; }
+        .btn-prime:hover { transform: scale(1.02); filter: brightness(1.2); }
+
+        /* LISTAS */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: var(--main); border-bottom: 2px solid #111; }
+        td { padding: 15px; border-bottom: 1px solid #111; font-size: 16px; }
+        .badge { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+        .on { background: rgba(0,255,0,0.1); color: var(--main); }
+        .off { background: rgba(255,0,0,0.1); color: #ff4444; }
+
+        #login-overlay { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="card" style="width: 380px; text-align: center; border-color: var(--main);">
+            <h1 style="font-family:'Orbitron'; color:var(--main)">TERMINAL OWNER</h1>
+            <input type="text" id="l-u" placeholder="USUÁRIO" style="margin-top:20px">
+            <input type="password" id="l-p" placeholder="SENHA">
+            <button class="btn-prime" onclick="auth()">INICIAR SISTEMA</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo-box"><h1>TH MODZ</h1><p style="color:#333; margin:0">V6.0 STABLE</p></div>
+        <button class="nav-link active" onclick="openTab(event, 't-home')">📊 DASHBOARD</button>
+        <button class="nav-link" onclick="openTab(event, 't-keys')">🔑 GESTÃO DE KEYS</button>
+        <button class="nav-link" onclick="openTab(event, 't-execs')">💻 EXECUTORES</button>
+        <button class="nav-link" onclick="openTab(event, 't-staff')">🛡️ EQUIPE STAFF</button>
+        <div style="margin-top:auto"><button onclick="location.reload()" class="btn-prime" style="background:#ff4444; color:#fff">DESLOGAR</button></div>
+    </nav>
+
+    <main>
+        <div id="t-home" class="tab active">
+            <div class="card">
+                <h3>📢 BROADCAST (MENSAGEM NO SCRIPT)</h3>
+                <input type="text" id="bc-msg" placeholder="Digite o aviso global aqui...">
+                <button class="btn-prime" style="margin-top:15px" onclick="updateBc()">ATUALIZAR SCRIPT</button>
+            </div>
+            <div class="card" style="border-left: 5px solid var(--main);">
+                <h2 style="margin:0; color:var(--main)">AUTO-CLEANER ATIVO</h2>
+                <p style="color:#666">O sistema está monitorando as datas. Keys vencidas são apagadas instantaneamente do Firebase.</p>
+            </div>
+        </div>
+
+        <div id="t-keys" class="tab">
+            <div class="card">
+                <h3>GERAR ACESSO MANUAL</h3>
+                <div class="input-row">
+                    <input type="text" id="k-u" placeholder="Nick do Usuário">
+                    <input type="text" id="k-k" placeholder="Key de Acesso">
+                    <select id="k-t">
+                        <option value="1">1 DIA</option>
+                        <option value="7">7 DIAS</option>
+                        <option value="30">30 DIAS</option>
+                        <option value="9999">PERMANENTE</option>
+                    </select>
+                </div>
+                <button class="btn-prime" onclick="createKey()">CADASTRAR NO BANCO</button>
+            </div>
+            <div class="card">
+                <h3>LISTA DE USUÁRIOS</h3>
+                <table><thead><tr><th>NICK</th><th>KEY</th><th>EXPIRAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="users-list"></tbody></table>
+            </div>
+        </div>
+
+        <div id="t-staff" class="tab">
+            <div class="card">
+                <h3>CADASTRAR STAFF (VENDEDOR/DONO)</h3>
+                <div class="input-row">
+                    <input type="text" id="s-u" placeholder="Login">
+                    <input type="text" id="s-p" placeholder="Senha">
+                    <select id="s-c"><option value="seller">VENDEDOR</option><option value="owner">DONO</option></select>
+                </div>
+                <button class="btn-prime" onclick="createStaff()">CADASTRAR MEMBRO</button>
+            </div>
+            <div class="card"><table><thead><tr><th>LOGIN</th><th>CARGO</th><th>AÇÕES</th></tr></thead><tbody id="staff-list"></tbody></table></div>
+        </div>
+
+        <div id="t-execs" class="tab">
+            <div class="card">
+                <h3>CONTROLE DE EXECUTORES</h3>
+                <div class="input-row">
+                    <input type="text" id="e-n" placeholder="Nome do Executor">
+                    <select id="e-p">
+                        <option value="Android">ANDROID 📱</option>
+                        <option value="iOS">IOS 🍎</option>
+                        <option value="PC">PC 💻</option>
+                    </select>
+                    <button class="btn-prime" style="margin:0" onclick="addExec()">SALVAR</button>
+                </div>
+            </div>
+            <div id="exec-display" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px"></div>
+        </div>
+    </main>
+
+    <script>
+        const firebaseConfig = { databaseURL: "https://th-system-database-default-rtdb.firebaseio.com/" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function auth() {
+            const u = document.getElementById('l-u').value, p = document.getElementById('l-p').value;
+            if(u === "TH" && p === "SYSTEM") { document.getElementById('login-overlay').style.display='none'; init(); }
+            else {
+                db.ref('staff/'+u).once('value', snap => {
+                    if(snap.exists() && snap.val().pass === p && snap.val().cargo === 'owner') { document.getElementById('login-overlay').style.display='none'; init(); }
+                    else alert("ACESSO NEGADO!");
+                });
+            }
+        }
+
+        function openTab(e, id) {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            e.currentTarget.classList.add('active');
+        }
+
+        // LÓGICA DE AUTO-APAGAR (CORE)
+        function cleanExpired(snapshot) {
+            const now = Date.now();
+            snapshot.forEach(child => {
+                const data = child.val();
+                if (data.expiry && now > data.expiry && data.expiry !== 0) {
+                    db.ref('users/' + child.key).remove();
+                }
+            });
+        }
+
+        function createKey() {
+            const u = document.getElementById('k-u').value, k = document.getElementById('k-k').value, t = parseInt(document.getElementById('k-t').value);
+            const exp = t > 100 ? 0 : Date.now() + (t * 86400000);
+            db.ref('users/'+u).set({ key: k, expiry: exp, criadoPor: 'TH_SYSTEM' });
+            alert("Key Criada!");
+        }
+
+        function createStaff() {
+            const u = document.getElementById('s-u').value, p = document.getElementById('s-p').value, c = document.getElementById('s-c').value;
+            db.ref('staff/'+u).set({ pass: p, cargo: c });
+        }
+
+        function addExec() {
+            const n = document.getElementById('e-n').value, p = document.getElementById('e-p').value;
+            db.ref('executors/'+n).set({ platform: p, status: true });
+        }
+
+        function init() {
+            // Monitor de Usuários + Auto-Cleaner
+            db.ref('users').on('value', snap => {
+                cleanExpired(snap);
+                const list = document.getElementById('users-list');
+                list.innerHTML = "";
+                snap.forEach(u => {
+                    const d = u.val();
+                    const dateTxt = d.expiry === 0 ? "PERMANENTE" : new Date(d.expiry).toLocaleDateString();
+                    list.innerHTML += `<tr><td>${u.key}</td><td>${d.key}</td><td>${dateTxt}</td>
+                    <td><button onclick="db.ref('users/${u.key}').remove()" style="background:red; color:#fff; border:none; border-radius:5px; padding:5px 10px; cursor:pointer">BANIR</button></td></tr>`;
+                });
+            });
+
+            // Monitor de Staff
+            db.ref('staff').on('value', snap => {
+                const list = document.getElementById('staff-list');
+                list.innerHTML = "";
+                snap.forEach(s => {
+                    list.innerHTML += `<tr><td>${s.key}</td><td style="color:var(--main)">${s.val().cargo.toUpperCase()}</td>
+                    <td><button onclick="db.ref('staff/${s.key}').remove()" style="background:#333; color:#fff; border:none; border-radius:5px; padding:5px 10px; cursor:pointer">REMOVER</button></td></tr>`;
+                });
+            });
+
+            // Monitor de Executores
+            db.ref('executors').on('value', snap => {
+                const display = document.getElementById('exec-display');
+                display.innerHTML = "";
+                snap.forEach(e => {
+                    const d = e.val();
+                    display.innerHTML += `<div class="card" style="padding:15px; text-align:center">
+                        <h4 style="margin:0">${e.key}</h4><small>${d.platform}</small><br><br>
+                        <span class="badge ${d.status?'on':'off'}" style="cursor:pointer" onclick="db.ref('executors/${e.key}').update({status:!${d.status}})">${d.status?'LIBERADO':'BLOQUEADO'}</span>
+                    </div>`;
+                });
+            });
+        }
+    </script>
+</body>
+</html>
